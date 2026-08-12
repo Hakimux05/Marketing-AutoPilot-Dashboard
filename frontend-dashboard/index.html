@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AutoPilot AI — AI-powered content and ads scheduling dashboard">
+<title>AutoPilot AI — Marketing Dashboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============================================================
+     TOP NAVIGATION BAR (sticky)
+     ============================================================ -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+    <a class="logo" href="#dashboard">
+      <span class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2 4 13h7l-1 9 8-11h-7l1-9Z"/>
+        </svg>
+      </span>
+      <span class="logo-text">AutoPilot<span class="logo-ai"> AI</span></span>
+    </a>
+    <span class="env-badge">Workspace: Desa Murni Batik</span>
+  </div>
+
+  <div class="topbar-right">
+    <div class="clock" id="clock">--:--</div>
+
+    <!-- Notification bell -->
+    <div class="pop-wrap">
+      <button class="icon-btn bell" id="bellBtn" aria-label="Notifications" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/>
+          <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+        </svg>
+        <span class="bell-dot" id="bellDot" hidden></span>
+      </button>
+
+      <div class="popover" id="bellPanel" hidden>
+        <div class="pop-head">
+          <span>Notifications</span>
+          <button class="btn btn-ghost btn-xs" id="notifClear">Mark all read</button>
+        </div>
+        <div class="pop-list" id="notifList"></div>
+      </div>
+    </div>
+
+    <!-- User profile -->
+    <div class="pop-wrap">
+      <button class="profile" id="profileBtn" aria-label="Account menu" aria-expanded="false">
+        <span class="avatar">AD</span>
+        <span class="profile-text">
+          <span class="profile-name">Admin</span>
+          <span class="profile-role">Marketing Lead</span>
+        </span>
+        <span class="caret">&#9662;</span>
+      </button>
+
+      <div class="popover" id="profilePanel" hidden>
+        <div class="pop-user">
+          <span class="avatar lg">AD</span>
+          <div>
+            <div class="profile-name">Admin</div>
+            <div class="profile-role">admin@desamurnibatik.com</div>
+          </div>
+        </div>
+        <div class="pop-list">
+          <button class="pop-item" data-account="profile">&#128100; My profile</button>
+          <button class="pop-item" data-account="settings">&#9881;&#65039; Account settings</button>
+          <button class="pop-item" data-account="billing">&#128179; Billing &amp; plan</button>
+          <button class="pop-item danger" data-account="signout">&#8618; Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- ============================================================
+       SIDEBAR
+       ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Main navigation">
+      <p class="nav-label">Menu</p>
+
+      <button class="nav-item active" data-route="dashboard">
+        <span class="nav-ico">&#128202;</span>
+        <span class="nav-txt">Dashboard</span>
+      </button>
+
+      <button class="nav-item" data-route="scheduler">
+        <span class="nav-ico">&#128221;</span>
+        <span class="nav-txt">Content Scheduler</span>
+        <span class="nav-count" id="navQueueCount">0</span>
+      </button>
+
+      <button class="nav-item" data-route="analytics">
+        <span class="nav-ico">&#128200;</span>
+        <span class="nav-txt">Analytics</span>
+      </button>
+
+      <button class="nav-item" data-route="settings">
+        <span class="nav-ico">&#9881;&#65039;</span>
+        <span class="nav-txt">Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="plan-card">
+        <div class="plan-top">
+          <span class="plan-name">Pro Plan</span>
+          <span class="plan-pill">Active</span>
+        </div>
+        <div class="plan-bar"><i style="width:64%"></i></div>
+        <p class="plan-note">32 of 50 posts used this month</p>
+      </div>
+
+      <!-- Dark mode toggle -->
+      <button class="theme-toggle" id="themeToggle" role="switch" aria-checked="true">
+        <span class="tt-side">
+          <span class="tt-ico">&#9728;&#65039;</span>
+          <span class="tt-label">Light</span>
+        </span>
+        <span class="tt-track"><span class="tt-knob"></span></span>
+        <span class="tt-side">
+          <span class="tt-label">Dark</span>
+          <span class="tt-ico">&#127769;</span>
+        </span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+  <main class="main">
+
+    <div class="page-head">
+      <div>
+        <p class="crumbs"><span id="crumbSection">Overview</span> &rsaquo; <span id="crumbPage">Dashboard</span></p>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p class="page-sub" id="pageSub">Plan, caption and schedule your Facebook &amp; TikTok content.</p>
+      </div>
+      <div class="page-actions" id="pageActions">
+        <button class="btn btn-outline btn-sm" id="btnDemo">Load demo data</button>
+      </div>
+    </div>
+
+    <!-- ---------- VIEW: DASHBOARD ---------- -->
+    <section class="view" id="view-dashboard">
+
+      <!-- Overview stat cards -->
+      <div class="stat-row">
+        <article class="stat-card">
+          <div class="stat-head">
+            <span class="stat-ico blue">&#128197;</span>
+            <span class="stat-trend up">&#9650; 12%</span>
+          </div>
+          <p class="stat-value" id="statPosts">0</p>
+          <p class="stat-title">Total Scheduled Posts</p>
+          <p class="stat-foot">vs. 11 last week</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-head">
+            <span class="stat-ico violet">&#10022;</span>
+            <span class="stat-trend up">&#9650; 34%</span>
+          </div>
+          <p class="stat-value" id="statCaptions">0</p>
+          <p class="stat-title">AI Captions Generated</p>
+          <p class="stat-foot">36 last week</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-head">
+            <span class="stat-ico green">&#128200;</span>
+            <span class="stat-trend up">&#9650; 8%</span>
+          </div>
+          <p class="stat-value" id="statLeads">0</p>
+          <p class="stat-title">Estimated Leads</p>
+          <p class="stat-foot">Projected from reach</p>
+        </article>
+      </div>
+
+      <div class="layout">
+        <div class="col-main">
+
+          <!-- 1. MEDIA UPLOAD -->
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="step">1</span> Content Hub</h2>
+              <span class="hint" id="mediaCount">No media</span>
+            </div>
+
+            <div class="dropzone" id="dropzone" tabindex="0" role="button"
+                 aria-label="Drag and drop media, or click to browse">
+              <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M3 15v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3" stroke-linecap="round"/>
+              </svg>
+              <p class="dz-title">Drag &amp; drop your images or video here</p>
+              <p class="dz-sub">or <span class="link">browse files</span> &nbsp;&middot;&nbsp; JPG, PNG, WEBP, MP4, MOV</p>
+              <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+            </div>
+
+            <div class="preview-grid" id="previewGrid"></div>
+          </section>
+
+          <!-- 2 + 3. AI CAPTION + HASHTAGS -->
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="step">2</span> Copywriting Assistant</h2>
+              <button class="btn btn-ai" id="btnGenerate">
+                <span class="spark">&#10022;</span> Generate AI Caption
+              </button>
+            </div>
+
+            <div class="empty-state" id="captionEmpty">
+              Upload media first, then let the AI write 3 caption variations for you.
+            </div>
+
+            <div class="ai-loading" id="aiLoading" hidden>
+              <div class="bar"><i></i></div>
+              <p id="aiLoadingText">Analysing media&hellip;</p>
+            </div>
+
+            <div class="caption-list" id="captionList" hidden></div>
+
+            <div class="field" id="captionEditWrap" hidden>
+              <label for="captionText">Final caption <span class="muted">(editable)</span></label>
+              <textarea id="captionText" rows="4" placeholder="Pick a variation above or write your own&hellip;"></textarea>
+              <div class="counter"><span id="charCount">0</span> characters</div>
+            </div>
+
+            <div class="hashtag-block" id="hashtagBlock" hidden>
+              <div class="sub-head">
+                <h3><span class="step small">3</span> Smart Hashtags</h3>
+                <div class="sub-actions">
+                  <span class="hint"><span id="tagSelected">0</span> selected</span>
+                  <button class="btn btn-ghost btn-xs" id="btnReroll">&#8635; Reroll</button>
+                </div>
+              </div>
+              <div class="tag-cloud" id="tagCloud"></div>
+            </div>
+          </section>
+
+          <!-- 4. SCHEDULING -->
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="step">4</span> Platform &amp; Schedule</h2>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="postName">Post name</label>
+                <input type="text" id="postName" placeholder="e.g. Baju Raya Video">
+              </div>
+
+              <div class="field">
+                <label for="platform">Platform</label>
+                <select id="platform">
+                  <option value="both">Facebook + TikTok</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="tiktok">TikTok</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="schedTime">Date &amp; time</label>
+                <input type="datetime-local" id="schedTime">
+              </div>
+            </div>
+
+            <div class="prime-row">
+              <span class="prime-label">Prime time presets</span>
+              <div class="chips" id="primeChips">
+                <button class="chip" data-preset="tonight">Tonight 8:00 PM</button>
+                <button class="chip" data-preset="tomorrow">Tomorrow 8:30 PM</button>
+                <button class="chip" data-preset="friday">Friday 9:00 PM</button>
+                <button class="chip" data-preset="weekend">Saturday 8:00 PM</button>
+              </div>
+            </div>
+            <p class="prime-note" id="primeNote"></p>
+          </section>
+
+          <!-- 5 + 6. ACTIONS -->
+          <section class="card actions-card">
+            <button class="btn btn-outline" id="btnPreview">
+              <span class="ico">&#128065;</span> Preview Post
+            </button>
+            <div class="action-main">
+              <button class="btn btn-amber" id="btnPublish">Publish Now</button>
+              <button class="btn btn-green glow" id="btnSchedule">
+                <span class="ico">&#128197;</span> Schedule Post
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="col-side">
+          <section class="card sticky">
+            <div class="card-head">
+              <h2>Live Preview</h2>
+              <div class="seg" id="previewSeg">
+                <button class="seg-btn active" data-view="facebook">Facebook</button>
+                <button class="seg-btn" data-view="tiktok">TikTok</button>
+              </div>
+            </div>
+            <div id="livePreviewMount"></div>
+          </section>
+        </aside>
+      </div>
+
+      <!-- 7. STATUS TABLE -->
+      <section class="card table-card">
+        <div class="card-head">
+          <h2><span class="step">7</span> Scheduled Posts Monitor</h2>
+          <div class="sub-actions">
+            <span class="hint">
+              <b id="statScheduled">0</b> scheduled &middot; <b id="statPosted">0</b> posted
+            </span>
+            <div class="seg" id="filterSeg">
+              <button class="seg-btn active" data-filter="all">All</button>
+              <button class="seg-btn" data-filter="scheduled">Scheduled</button>
+              <button class="seg-btn" data-filter="pending">Pending</button>
+              <button class="seg-btn" data-filter="posted">Posted</button>
+            </div>
+            <button class="btn btn-ghost btn-xs" id="btnClear">Clear all</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="queue-table">
+            <thead>
+              <tr>
+                <th>Post</th>
+                <th>Platform</th>
+                <th>Scheduled time</th>
+                <th>Status</th>
+                <th class="ta-r">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="queueBody"></tbody>
+          </table>
+          <div class="empty-state" id="queueEmpty">Nothing in the queue yet. Schedule your first post above.</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ---------- VIEW: PLACEHOLDER PAGES ---------- -->
+    <section class="view" id="view-scheduler" hidden>
+      <div class="card placeholder">
+        <div class="ph-ico">&#128221;</div>
+        <h2>Content Scheduler</h2>
+        <p class="ph-msg">Content Scheduler Page &mdash; Under Development</p>
+        <p class="ph-sub">
+          A full calendar view with drag-and-drop rescheduling, bulk upload and
+          campaign templates is coming in the next release.
+        </p>
+        <span class="ph-badge">Coming soon</span>
+        <button class="btn btn-outline btn-sm" data-goto="dashboard">&larr; Back to Dashboard</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-analytics" hidden>
+      <div class="card placeholder">
+        <div class="ph-ico">&#128200;</div>
+        <h2>Analytics</h2>
+        <p class="ph-msg">Analytics Page &mdash; Under Development</p>
+        <p class="ph-sub">
+          Reach, engagement rate, best-performing hashtags and per-platform
+          conversion reporting will land here.
+        </p>
+        <span class="ph-badge">Coming soon</span>
+        <button class="btn btn-outline btn-sm" data-goto="dashboard">&larr; Back to Dashboard</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings" hidden>
+      <div class="card placeholder">
+        <div class="ph-ico">&#9881;&#65039;</div>
+        <h2>Settings</h2>
+        <p class="ph-msg">Settings Page &mdash; Under Development</p>
+        <p class="ph-sub">
+          Connected accounts, team members, posting defaults and API keys
+          will be managed from this page.
+        </p>
+        <span class="ph-badge">Coming soon</span>
+        <button class="btn btn-outline btn-sm" data-goto="dashboard">&larr; Back to Dashboard</button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      AutoPilot AI &middot; Simulated AI &amp; publishing &mdash; no live posts are sent to Facebook or TikTok.
+    </footer>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Post preview">
+    <div class="modal-head">
+      <h3>Post Preview &mdash; Quality Control</h3>
+      <button class="icon-btn" id="modalClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <span class="hint" id="modalHint"></span>
+      <button class="btn btn-ghost" id="modalBack">Keep editing</button>
+      <button class="btn btn-green" id="modalSchedule">Looks good &mdash; Schedule</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
